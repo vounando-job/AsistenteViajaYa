@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistente WhatsApp Viaja Ya</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2d8cff;
+            --secondary-color: #1a9e32;
+            --accent-color: #24b65a;
+            --dark-color: #1a2b4c;
+            --light-color: #f8f9fa;
+            --text-color: #333;
+            --border-radius: 10px;
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background: linear-gradient(135deg, #e0f7fa 0%, #bbdefb 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--dark-color) 0%, var(--primary-color) 100%);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .logo1 {
+            width: 200px;
+            height: 100px;
+        }
+
+        .header-content h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header-content p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .agent-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        /* Chat Container */
+        .whatsapp-chat {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+            overflow: hidden;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid #e0e0e0;
+        }
+
+        /* Chat Header */
+        .chat-header {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .chat-header-icon {
+            font-size: 1.5rem;
+        }
+
+        .chat-header-info h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .chat-header-info p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Chat Messages */
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #f5f5f5;
+        }
+
+        .message {
+            display: flex;
+            max-width: 85%;
+            animation: messageAppear 0.3s ease;
+        }
+
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bot-message {
+            align-self: flex-start;
+        }
+
+        .user-message {
+            align-self: flex-end;
+        }
+
+        .message-content {
+            padding: 12px 15px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .bot-message .message-content {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-top-left-radius: 5px;
+            margin-right: auto;
+        }
+
+        .user-message .message-content {
+            background: var(--primary-color);
+            color: white;
+            border-top-right-radius: 5px;
+            margin-left: auto;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        /* Error Message Style */
+        .error-message .message-content {
+            background: #fff5f5;
+            border: 1px solid #ffcdd2;
+            color: #dc3545;
+            border-top-left-radius: 5px;
+            margin-right: auto;
+        }
+
+        /* Chat Input */
+        .chat-input-container {
+            padding: 15px;
+            border-top: 1px solid #e0e0e0;
+            background: white;
+            flex-shrink: 0;
+        }
+
+        .chat-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            background: #f8f9fa;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.1);
+        }
+
+        .send-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .send-btn:hover {
+            background-color: var(--secondary-color);
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Quick Replies */
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .quick-reply {
+            background: white;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .quick-reply:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Service Options */
+        .service-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .service-option {
+            background: white;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .service-option:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Info Banner */
+        .info-banner {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border: 1px solid #ffc107;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+
+        .info-banner strong {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--dark-color);
+        }
+
+        /* Status Indicator */
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Loading Animation */
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 15px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+                opacity: 0.6;
+            }
+
+            30% {
+                transform: translateY(-5px);
+                opacity: 1;
+            }
+        }
+
+        /* Data Summary */
+        .data-summary {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-item:last-child {
+            border-bottom: none;
+        }
+
+        .data-label {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .data-value {
+            color: var(--text-color);
+        }
+
+        /* Confirmation Options */
+        .confirmation-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .confirm-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .confirm-yes {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .confirm-no {
+            background: #f8f9fa;
+            color: var(--text-color);
+            border: 2px solid #e0e0e0;
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Validation Error */
+        .validation-error {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            text-align: center;
+            background: #fff5f5;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #ffcdd2;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 10px;
+            }
+
+            .whatsapp-chat {
+                height: 500px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .logo-text {
+                font-size: 1.7rem;
+            }
+
+            .confirmation-options {
+                flex-direction: column;
+            }
+        }
+
+        /* WhatsApp Status Bar */
+        .status-bar {
+            background: var(--accent-color);
+            color: white;
+            padding: 8px 0;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* Visa Details Style */
+        .visa-details {
+            background: #e8f4ff;
+            border: 2px solid #2d8cff;
+            border-radius: var(--border-radius);
+            padding: 10px 14px;
+            margin: 8px 0;
+            text-align: left;
+            font-size: 0.9rem;
+            color: #1a2b4c;
+            line-height: 1.3;
+        }
+
+        /* RESET TOTAL INTERNO */
+        .visa-details * {
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Títulos */
+        .visa-details strong {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        /* Texto */
+        .visa-details p {
+            margin-bottom: 4px;
+        }
+
+        /* Listas */
+        .visa-details ul {
+            padding-left: 16px;
+            margin-top: 4px;
+        }
+
+        .visa-details li {
+            margin-bottom: 3px;
+        }
+
+        /* Links */
+        .visa-details a {
+            color: #2d8cff;
+            text-decoration: underline;
+            word-break: break-word;
+        }
+    </style>
+</head>
+
+<body>
+    
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">
+                <img src="https://viajaya.ec/wp-content/uploads/2024/08/logotipo-mundo-viajaya.png" alt="Mundo Viaja Ya"
+                    class="logo1">
+            </div>
+            <div class="header-content">
+                <h1>Asesoría automatizada</h1>
+               
+            </div>
+        </div>
+    </header>
+
+    <!-- Chat Container -->
+    <div class="container">
+        <div class="info-banner">
+            <strong>Bienvenidos a Viaja Ya ✈️</strong>
+            Te ayudamos a gestionar tu proceso de viaje de manera rápida, clara y sin complicaciones
+        </div>
+
+        <div class="whatsapp-chat">
+            <div class="chat-header">
+                <i class="fas fa-robot chat-header-icon"></i>
+                <div class="chat-header-info">
+                    <h3>Viaja Ya Ecuador</h3>
+                    <p>Agente Automatizado • En línea</p>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <!-- Mensajes se cargarán dinámicamente -->
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-container" id="chat-input-container">
+                <div class="chat-input-group">
+                    <input type="text" class="chat-input" id="user-input" placeholder="Escribe tu mensaje aquí..."
+                        autocomplete="off">
+                    <button class="send-btn" id="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="quick-replies" id="quick-replies">
+                    <!-- Respuestas rápidas se cargarán aquí -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Indicator -->
+        <div class="status-indicator">
+            <div class="status-dot"></div>
+            <span>Dirección: Almagro Plaza P.5 Of. 513 - Correo: info@viajaya.ec</span>
+            
+        </div>
+    </div>
+
+    <script>
+        // ================= CONFIGURACIÓN =================
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz26uiIOfjzIlp1xLW9OsmFxrOfCqsT2HEeRgwuskjv4CblgmsJlM1c7piDB1myD_3oow/exec';
+        const AGENCY_WHATSAPP_NUMBER = '593992898995';
+
+        // ================= VARIABLES DE ESTADO =================
+        let conversationState = 'INITIAL'; // INITIAL, SERVICE_SELECTED, DATA_COLLECTION, CONFIRMATION, COMPLETE
+        let selectedService = '';
+        let selectedVisaLabel = '';
+        let collectedData = {};
+        let dataCollectionPhase = 0;
+        let isProcessing = false;
+        let waitingForConfirmation = false;
+        let isCollectingContact = false;
+
+        // ================= FUNCIONES DE VALIDACIÓN MEJORADAS =================
+        function isValidEcuadorPhoneNumber(phone) {
+            // Limpiar el número manteniendo el + si existe
+            const cleanedPhone = phone.replace(/[\s\-\(\)\.]/g, '');
+
+            // Patrones válidos para Ecuador en WhatsApp:
+            // 1. 09xxxxxxxx (10 dígitos, empieza con 09)
+            // 2. 09xxxxxxxxx (11 dígitos, empieza con 09) - algunos tienen 11
+            // 3. 5939xxxxxxx (11 dígitos, empieza con 593)
+            // 4. +5939xxxxxxx (12 dígitos con +, empieza con +593)
+
+            // Verificar que solo tenga dígitos (y posiblemente + al inicio)
+            if (!/^\+?\d+$/.test(cleanedPhone)) {
+                return false;
+            }
+
+            // Eliminar el + para validación
+            const phoneWithoutPlus = cleanedPhone.startsWith('+') ? cleanedPhone.substring(1) : cleanedPhone;
+
+            // Validar longitud y formato - MÁS FLEXIBLE
+            if (phoneWithoutPlus.length === 10) {
+                // Formato: 09xxxxxxxx
+                return /^09\d{8}$/.test(phoneWithoutPlus);
+            } else if (phoneWithoutPlus.length === 11) {
+                // Puede ser: 09xxxxxxxxx (11 dígitos empezando con 09) O 5939xxxxxxx
+                if (phoneWithoutPlus.startsWith('09')) {
+                    return /^09\d{9}$/.test(phoneWithoutPlus);
+                } else if (phoneWithoutPlus.startsWith('5939')) {
+                    return /^5939\d{8}$/.test(phoneWithoutPlus);
+                }
+            } else if (cleanedPhone.length === 12 && cleanedPhone.startsWith('+')) {
+                // Formato: +5939xxxxxxx
+                const withoutPlus = cleanedPhone.substring(1);
+                return withoutPlus.length === 11 && /^5939\d{8}$/.test(withoutPlus);
+            }
+
+            return false;
+        }
+
+        function formatEcuadorPhoneNumber(phone) {
+            // Limpiar el número
+            const cleanedPhone = phone.replace(/[\s\-\(\)\.\+]/g, '');
+
+            if (cleanedPhone.length === 10 && cleanedPhone.startsWith('09')) {
+                return cleanedPhone;
+            } else if (cleanedPhone.length === 11 && cleanedPhone.startsWith('09')) {
+                // Si tiene 11 dígitos empezando con 09, mantenerlo
+                return cleanedPhone;
+            } else if (cleanedPhone.length === 11 && cleanedPhone.startsWith('5939')) {
+                return '0' + cleanedPhone.substring(3);
+            } else if (cleanedPhone.length === 12 && phone.includes('+5939')) {
+                return '0' + cleanedPhone.substring(4);
+            }
+
+            return cleanedPhone;
+        }
+
+        function isValidDateInput(dateStr) {
+            // Convertir a minúsculas
+            const lowerDateStr = dateStr.toLowerCase();
+
+            // Verificar si contiene números imposibles como "32", "40", etc.
+            const numbers = dateStr.match(/\d+/g);
+            if (numbers) {
+                for (const num of numbers) {
+                    const day = parseInt(num);
+                    // Días imposibles (más de 31 o menos de 1)
+                    if (day > 31 || day < 1) {
+                        return false;
+                    }
+                }
+            }
+
+            // Meses en español
+            const meses = {
+                'enero': 1, 'febrero': 2, 'marzo': 3, 'abril': 4, 'mayo': 5, 'junio': 6,
+                'julio': 7, 'agosto': 8, 'septiembre': 9, 'octubre': 10, 'noviembre': 11, 'diciembre': 12,
+                'ene': 1, 'feb': 2, 'mar': 3, 'abr': 4, 'may': 5, 'jun': 6,
+                'jul': 7, 'ago': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dic': 12
+            };
+
+            // Verificar si menciona al menos un mes válido
+            let hasValidMonth = false;
+            for (const mes in meses) {
+                if (lowerDateStr.includes(mes)) {
+                    hasValidMonth = true;
+                    break;
+                }
+            }
+
+            // Si tiene números pero no menciona mes, puede ser formato numérico
+            if (!hasValidMonth && numbers && numbers.length >= 2) {
+                // Verificar que los números sean razonables para días
+                const validNumbers = numbers.every(num => {
+                    const n = parseInt(num);
+                    return n >= 1 && n <= 31;
+                });
+                return validNumbers && numbers.length >= 2;
+            }
+
+            // Aceptar formatos como "14-28 febrero" o "14/02 al 28/02"
+            const datePatterns = [
+                /(\d{1,2})\s*[-a]\s*(\d{1,2})\s*(de\s+)?(\w+)/i,
+                /(\d{1,2})\s*\/\s*(\d{1,2})\s*(al\s+)?(\d{1,2})\s*\/\s*(\d{1,2})/i,
+                /(\d{1,2})\s+y\s+(\d{1,2})\s+de\s+(\w+)/i,
+                /del\s+(\d{1,2})\s+al\s+(\d{1,2})\s+de\s+(\w+)/i
+            ];
+
+            for (const pattern of datePatterns) {
+                if (pattern.test(lowerDateStr)) {
+                    return true;
+                }
+            }
+
+            return hasValidMonth || (numbers && numbers.length >= 2);
+        }
+
+        function extractNameAndPhone(message) {
+            // Buscar número de teléfono en el mensaje
+            const phonePatterns = [
+                /(\+?593\s?9\d{8})/g,
+                /(09\d{8,9})/g, // Ahora acepta 8 o 9 dígitos después del 09
+                /(09\d{2}\s?\d{3}\s?\d{3,4})/g, // Acepta 3 o 4 dígitos al final
+                /(09\d{2}[-\.]?\d{3}[-\.]?\d{3,4})/g, // Acepta 3 o 4 dígitos al final
+                /(\+593\s?9\d{8})/g
+            ];
+
+            let foundPhone = null;
+            let remainingText = message;
+
+            // Buscar cualquier patrón de teléfono
+            for (const pattern of phonePatterns) {
+                const match = message.match(pattern);
+                if (match && match[0]) {
+                    foundPhone = match[0].trim();
+                    remainingText = message.replace(match[0], '').trim();
+                    break;
+                }
+            }
+
+            // Limpiar el texto restante (nombre)
+            const name = remainingText
+                .replace(/[0-9\+\(\)\-\.]/g, ' ') // Reemplazar dígitos y símbolos con espacios
+                .replace(/\s+/g, ' ') // Normalizar espacios múltiples
+                .trim();
+
+            return {
+                name: name || null,
+                phone: foundPhone || null,
+                hasPhone: !!foundPhone
+            };
+        }
+
+        // ================= FUNCIONES DEL CHAT =================
+        function addMessage(message, isUser = false, isTyping = false, isError = false) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+
+            if (isError) {
+                messageDiv.className = 'message bot-message error-message';
+            } else {
+                messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            }
+
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('es-ES', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            if (isTyping) {
+                messageDiv.innerHTML = `
+                    <div class="message-content">
+                        <div class="typing-indicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                        <div class="message-time">${timeString}</div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-content">
+                        ${message.replace(/\n/g, '<br>')}
+                        <div class="message-time">${timeString}</div>
+                    </div>
+                `;
+            }
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            addMessage('', false, true);
+        }
+
+        function removeTypingIndicator() {
+            const chatMessages = document.getElementById('chat-messages');
+            const typingMessage = chatMessages.querySelector('.typing-indicator');
+            if (typingMessage) {
+                typingMessage.closest('.message').remove();
+            }
+        }
+
+        function showQuickReplies(replies) {
+            const quickRepliesContainer = document.getElementById('quick-replies');
+            quickRepliesContainer.innerHTML = '';
+
+            replies.forEach(reply => {
+                const button = document.createElement('button');
+                button.className = 'quick-reply';
+                button.textContent = reply;
+                button.onclick = () => {
+                    document.getElementById('user-input').value = reply;
+                    sendMessage();
+                };
+                quickRepliesContainer.appendChild(button);
+            });
+        }
+
+        // ================= PROCESO ESTRICTO WHATSAPP =================
+        function handleInitialGreeting(userMessage) {
+            const greetingPatterns = [
+                'hola', 'buenas', 'buen día', 'buenas tardes', 'buenos días',
+                'buenasnoches', '👋', 'hi', 'hello', 'hey', 'saludos',
+                'holis', 'hola!', 'holaa', 'ola'
+            ];
+            const lowerMessage = userMessage.toLowerCase().trim();
+
+            // Aceptar si el mensaje comienza con o contiene algún saludo
+            return greetingPatterns.some(pattern =>
+                lowerMessage === pattern ||
+                lowerMessage.startsWith(pattern) ||
+                lowerMessage.includes(pattern)
+            );
+        }
+
+        function processInitialGreeting() {
+            setTimeout(() => {
+                addMessage(`¡Hola! 🌏\nGracias por contactar a Viaja Ya Ecuador ✈️\nTe ofrezco estos servicios: visas, boletos o seguros\n\nEscribe cuál te interesa:`);
+                conversationState = 'SERVICE_SELECTED';
+            }, 800);
+        }
+
+        function handleServiceSelection(userMessage) {
+            const lowerMessage = userMessage.toLowerCase();
+
+            if (lowerMessage.includes('boleto') || lowerMessage.includes('✈️') || lowerMessage.includes('vuelo') || lowerMessage.includes('avión')) {
+                selectedService = 'boletos';
+                startBoletosProcess();
+                return true;
+            } else if (lowerMessage.includes('visa') || lowerMessage.includes('🛂') || lowerMessage.includes('visado')) {
+                selectedService = 'visas';
+                startVisasProcess();
+                return true;
+            } else if (lowerMessage.includes('seguro') || lowerMessage.includes('🛡️') || lowerMessage.includes('seguros')) {
+                selectedService = 'seguros';
+                startSegurosProcess();
+                return true;
+            }
+            return false;
+        }
+
+        function startBoletosProcess() {
+            conversationState = 'DATA_COLLECTION';
+            dataCollectionPhase = 1;
+
+            setTimeout(() => {
+                addMessage(`Perfecto, boletos aéreos ✈️\n\nPor favor dime:\n1. Ciudad de origen\n2. Ciudad de destino\n\nPuedes escribir ambas separadas por coma, ejemplo: Quito, Miami`);
+                showQuickReplies(['Quito, Miami', 'Guayaquil, Madrid', 'Cuenca, Bogotá']);
+            }, 800);
+        }
+
+        function startVisasProcess() {
+            conversationState = 'DATA_COLLECTION';
+            dataCollectionPhase = 1;
+
+            setTimeout(() => {
+                addMessage(`Tramite de visas 🛂\n\n¿Para qué país necesitas la visa?\nOpciones: Estados Unidos, Canadá, Europa Schengen, Mexico.`);
+                showQuickReplies(['Estados Unidos', 'Canadá', 'Europa Schengen', 'Mexico. ']);
+            }, 800);
+        }
+
+        function startSegurosProcess() {
+            conversationState = 'DATA_COLLECTION';
+            dataCollectionPhase = 1;
+
+            setTimeout(() => {
+                addMessage(`Seguros de viaje 🛡️\n\n¿Qué tipo de seguro necesitas?\nOpciones: Viaje turístico, Estudios, Trabajo, Familiar`);
+                showQuickReplies(['Viaje turístico', 'Estudios', 'Trabajo', 'Familiar']);
+            }, 800);
+        }
+
+        function processBoletosData(userMessage, phase) {
+            switch (phase) {
+                case 1:
+                    // Origen y destino
+                    if (userMessage.includes(',')) {
+                        const parts = userMessage.split(',').map(p => p.trim());
+                        collectedData.origen = parts[0];
+                        collectedData.destino = parts[1] || 'No especificado';
+                    } else {
+                        // Intentar extraer origen y destino
+                        const words = userMessage.split(' ');
+                        if (words.length >= 3 && (userMessage.includes(' a ') || userMessage.includes(' para '))) {
+                            // Formato: "quito a miami" o "quito para miami"
+                            const separator = userMessage.includes(' a ') ? ' a ' : ' para ';
+                            const parts = userMessage.split(separator);
+                            collectedData.origen = parts[0].trim();
+                            collectedData.destino = parts[1].trim();
+                        } else {
+                            // Asumir que solo es destino, origen por defecto Quito
+                            collectedData.origen = 'Quito';
+                            collectedData.destino = userMessage;
+                        }
+                    }
+                    dataCollectionPhase = 2;
+                    setTimeout(() => {
+                        addMessage(`Gracias 🛂\n\nAhora indícanos tu disponibilidad aproximada para viajar.\nEsto nos permitirá brindarte una asesoría adecuada.`);
+                        showQuickReplies([
+                            'Quiero conocer tiempos estimados',
+                            'Deseo asesoría',
+                            'Evaluar mi perfil'
+                        ]);
+                    }, 800);
+                    break;
+
+                case 2:
+                    // Fechas CON VALIDACIÓN
+                    if (!isValidDateInput(userMessage)) {
+                        addMessage(`⚠️ Por favor ingresa fechas válidas\nEjemplo: 15 marzo, 25 marzo\no: 14 de febrero a 28 de febrero\no: 14-28 febrero`, false, false, true);
+
+                        // Volver a mostrar las opciones rápidas
+                        setTimeout(() => {
+                            showQuickReplies([
+                                'Este Mes',
+                                'Muy Pronto',
+                                'Este Año'
+                            ]);
+                        }, 500);
+                        return;
+                    }
+                    collectedData.fechas = userMessage;
+                    dataCollectionPhase = 3;
+                    setTimeout(() => {
+                        addMessage(`Perfecto 📅\n\n¿Cuántas personas viajan?\n¿Hay niños o bebés? 👥\n\nEjemplo: 2 adultos, 1 niño`);
+                        showQuickReplies(['1 adulto', '2 adultos', 'Familia con niños', 'Grupo']);
+                    }, 800);
+                    break;
+
+                case 3:
+                    // Personas
+                    collectedData.personas = userMessage;
+                    dataCollectionPhase = 4;
+                    setTimeout(() => {
+                        addMessage(`Gracias 👥\n\nAhora necesito:\n• Nombre y apellido del titular\n• Número de contacto\n\nPuedes escribir ambos juntos o separados`);
+                    }, 800);
+                    break;
+
+                case 4:
+                    // Nombre y contacto - CON EXTRACCIÓN AUTOMÁTICA
+                    const extracted = extractNameAndPhone(userMessage);
+
+                    if (extracted.name && extracted.name.length > 2) {
+                        collectedData.nombre = extracted.name;
+                    } else {
+                        // Si no se extrajo nombre válido, usar todo el texto (sin números)
+                        const nameOnly = userMessage.replace(/[0-9\+\(\)\-\.]/g, ' ').trim();
+                        if (nameOnly.length > 2) {
+                            collectedData.nombre = nameOnly;
+                        }
+                    }
+
+                    if (extracted.hasPhone) {
+                        // Validar número extraído
+                        if (!isValidEcuadorPhoneNumber(extracted.phone)) {
+                            addMessage(`⚠️ El número encontrado no es válido. Por favor ingresa un número válido de Ecuador\n\nFormatos aceptados:\n• 0999999999 `, false, false, true);
+                            return;
+                        }
+                        collectedData.contacto = formatEcuadorPhoneNumber(extracted.phone);
+                        dataCollectionPhase = 5;
+                        setTimeout(() => {
+                            addMessage(`Gracias 📱\n\nÚltima pregunta:\n¿Tienes pasaporte vigente? ✅\nOpciones: Sí, No, En proceso`);
+                            showQuickReplies(['Sí', 'No', 'En proceso']);
+                        }, 800);
+                    } else {
+                        // Si no encontró número, pedirlo
+                        if (!collectedData.nombre || collectedData.nombre.length < 3) {
+                            collectedData.nombre = userMessage.replace(/[0-9]/g, '').trim();
+                        }
+                        setTimeout(() => {
+                            addMessage(`Gracias, ahora dime tu número de contacto de Ecuador 📱\n\nFormatos aceptados:\n• 0999999999 `);
+                        }, 800);
+                        dataCollectionPhase = 4.5;
+                        isCollectingContact = true;
+                    }
+                    break;
+
+                case 4.5:
+                    // Solo contacto (después de nombre) - CON VALIDACIÓN MEJORADA
+                    if (!isValidEcuadorPhoneNumber(userMessage)) {
+                        addMessage(`⚠️ Por favor ingresa un número válido de Ecuador\n\nEjemplos:\n• 0999999999`, false, false, true);
+                        return;
+                    }
+
+                    collectedData.contacto = formatEcuadorPhoneNumber(userMessage);
+                    isCollectingContact = false;
+                    dataCollectionPhase = 5;
+                    setTimeout(() => {
+                        addMessage(`Gracias 📱\n\nÚltima pregunta:\n¿Tienes pasaporte vigente? ✅\nOpciones: Sí, No, En proceso`);
+                        showQuickReplies(['Sí', 'No', 'En proceso']);
+                    }, 800);
+                    break;
+
+                case 5:
+                    // Pasaporte
+                    collectedData.pasaporte = userMessage;
+                    showDataConfirmation();
+                    break;
+            }
+        }
+
+        function processOtherServiceData(userMessage, phase) {
+            // Para visas y seguros, proceso simplificado
+            switch (phase) {
+                case 1:
+                // Primer dato específico del servicio
+                case 1:
+                    collectedData.tipo = userMessage;
+                    selectedVisaLabel = getVisaLabel(userMessage); // ← GUARDAMOS EL TEXTO FINAL
+                    dataCollectionPhase = 2;
+                    addMessage('Ahora dime tu nombre y apellido:');
+                    break;
+
+
+                case 2:
+                    // Nombre
+                    collectedData.nombre = userMessage;
+                    dataCollectionPhase = 3;
+                    setTimeout(() => {
+                        addMessage(`Gracias ${userMessage.split(' ')[0]} 👋\n\nAhora dime tu número de contacto de Ecuador 📱\n\n`);
+                    }, 800);
+                    break;
+
+                case 3:
+                    // Contacto - CON VALIDACIÓN MEJORADA Y ERROR EN CHAT
+                    if (!isValidEcuadorPhoneNumber(userMessage)) {
+                        addMessage(`⚠️ Por favor ingresa un número válido de Ecuador\n\n`, false, false, true);
+                        return;
+                    }
+
+                    collectedData.contacto = formatEcuadorPhoneNumber(userMessage);
+                    dataCollectionPhase = 4;
+                    setTimeout(() => {
+                        addMessage(`Gracias 📱\n\n¿Tienes pasaporte vigente? ✅\nOpciones: Sí, No, En proceso`);
+                        showQuickReplies(['Sí', 'No', 'En proceso']);
+                    }, 800);
+                    break;
+
+                case 4:
+                    // Pasaporte
+                    collectedData.pasaporte = userMessage;
+                    dataCollectionPhase = 5;
+                    setTimeout(() => {
+                        addMessage(`Gracias 🛂\n\nAhora indícanos tu disponibilidad aproximada para viajar.\nEsto nos permitirá brindarte una asesoría adecuada.`);
+                        showQuickReplies([
+                            'Este Mes',
+                            'Este Año',
+                            'A Futuro',
+                        ]);
+                    }, 800);
+                    break;
+
+                case 5:
+                    // Fecha viaje
+                    collectedData.fecha_viaje = userMessage;
+                    showDataConfirmation();
+                    break;
+            }
+        }
+
+        // ================= MOSTRAR INFORMACIÓN DE VISA MEJORADA =================
+        function showVisaDetails(visaType) {
+            let visaDetails = '';
+            const lowerVisaType = visaType.toLowerCase();
+
+            if (lowerVisaType.includes('estados unidos') || lowerVisaType.includes('america') || lowerVisaType.includes('americano')) {
+                visaDetails = `
+                    <div class="visa-details">
+                        <strong style="font-size: 1.1rem;">🔹 Visa Americana</strong>
+                        <strong>Requisito principal:</strong> Pasaporte vigente
+                        <strong>✅ INCLUYE:</strong>
+                        <ul>
+                            <li>Toma de fotografía</li>
+                            <li>Asistencia durante todo el proceso</li>
+                            <li>Llenado de formulario</li>
+                            <li>Creación de cuenta consular</li>
+                            <li>Toma de turno</li>
+                            <li>Capacitación previa a la cita</li>
+                        </ul>
+                        <strong>⚠️ LO QUE NO INCLUYE:</strong><br>
+                        • Pago de la tasa consular (se paga directamente a la embajada americana)<br><br>
+                        <strong>💰 ¡El precio más accesible para iniciar tu proceso!</strong><br><br>
+                        <strong>📍 Ubicación:</strong><br>
+                        <a href="https://share.google/9XSTdKfAE9iMxfAlv" target="_blank">
+                            https://share.google/9XSTdKfAE9iMxfAlv
+                        </a>
+                    </div>`;
+            }
+            else if (lowerVisaType.includes('schengen') || lowerVisaType.includes('europa') || lowerVisaType.includes('europea')) {
+                visaDetails = `
+                    <div class="visa-details">
+                        <strong style="font-size: 1.1rem;">🔹 Visa Schengen</strong>
+                        <em>🌍✨ ¡Con tu visa Schengen de TURISMO, recorre Francia, España, Alemania y a 26 países de Europa sin fronteras! 🛫💼</em><br><br>
+                        <strong>📋 REQUISITOS:</strong>
+                        <ul>
+                            <li>Pasaporte vigente</li>
+                            <li>Solvencia económica</li>
+                            <li>RUC (si es independiente)</li>
+                            <li>Roles de pago (si es dependiente)</li>
+                        </ul>
+                        <strong>✅ SERVICIO DE ASESORÍA:</strong>
+                        <ul>
+                            <li>Validación de perfil</li>
+                            <li>Creación de la cuenta consular</li>
+                            <li>Llenado de formulario</li>
+                            <li>Creación de la carpeta con documentos que el cliente provee</li>
+                            <li>Generación del pago para la tasa consular</li>
+                            <li>Toma de turno</li>
+                            <li>Pre-reservas de alojamiento y boletos aéreos</li>
+                            <li>Seguro de viaje x7 días</li>
+                            <li>Asesoría personalizada</li>
+                            <li>Capacitación previa cita con el cónsul</li>
+                        </ul>
+                        <strong>⚠️ LO QUE NO INCLUYE:</strong><br>
+                        • Pago de la tasa consular (correspondiente al pago requerido por la embajada de España)<br><br>
+                        <strong>📍 También puedes visitarnos:</strong><br>
+                        <a href="https://share.google/Q7sp91h4lhMRAz1rI" target="_blank">
+                            https://share.google/Q7sp91h4lhMRAz1rI
+                        </a><br><br>
+                        <strong>✨ ¡Listos para ayudarte a cumplir tu sueño europeo!</strong>
+                    </div>`;
+            }
+            else if (lowerVisaType.includes('canad') || lowerVisaType.includes('canada')) {
+                visaDetails = `
+                    <div class="visa-details">
+                        <strong style="font-size: 1.1rem;">🔹 Visa Canadiense</strong><br>
+                        <em>🇨🇦✨ ¡Hola! Gracias por interesarte en la visa canadiense de TURISMO.</em><br><br>
+                        <strong>📋 REQUISITOS:</strong>
+                        <ul>
+                            <li>Pasaporte vigente</li>
+                            <li>Solvencia económica</li>
+                            <li>RUC (si es independiente)</li>
+                            <li>Roles de pago (si es dependiente)</li>
+                        </ul>
+                        <strong>✅ SERVICIO DE ASESORÍA:</strong>
+                        <ul>
+                            <li>Validación de perfil</li>
+                            <li>Creación de la cuenta consular</li>
+                            <li>Llenado de formulario</li>
+                            <li>Generación del pago para la tasa consular</li>
+                            <li>Toma de turno para los biométricos</li>
+                            <li>Creación de la carpeta con los documentos que el cliente provee</li>
+                            <li>Asesoría personalizada</li>
+                        </ul>
+                        <strong>⚠️ LO QUE NO INCLUYE:</strong><br>
+                        • Pago de la tasa consular (correspondiente al pago requerido por la embajada de Canadá)<br><br>
+                        <strong>✨ En Viaja Ya, ofrecemos una asesoría completa para facilitar tu trámite.</strong>
+                    </div>`;
+            }
+            else if (lowerVisaType.includes('mexic') || lowerVisaType.includes('mexico')) {
+                visaDetails = `
+                    <div class="visa-details">
+                        <strong style="font-size: 1.1rem;">🔹 Visa Mexicana</strong><br>
+                        <em>✨ ¡Hola! Gracias por interesarte en la Visa Mexicana 🇲🇽</em><br><br>
+                        <strong>✅ SERVICIO DE ASESORÍA:</strong>
+                        <ul>
+                            <li>Validación de perfil</li>
+                            <li>Creación de la cuenta consular</li>
+                            <li>Llenado de formulario</li>
+                            <li>Creación de la carpeta con documentos que el cliente provee</li>
+                            <li>Generación del pago para la tasa consular</li>
+                            <li>Toma de turno</li>
+                            <li>Asesoría personalizada</li>
+                            <li>Capacitación previa cita con el cónsul</li>
+                        </ul>
+                        <strong>⚠️ LO QUE NO INCLUYE:</strong><br>
+                        • Pago de la tasa consular (correspondiente al pago requerido por la embajada MEXICANA)<br><br>
+                        <strong>✈️ En Viaja Ya, ofrecemos una asesoría completa para facilitar tu trámite.</strong>
+                    </div>`;
+            }
+            else if (lowerVisaType.includes('otro') || lowerVisaType.includes('otros') || lowerVisaType.includes('otro país')) {
+                visaDetails = `
+                    <div class="visa-details">
+                        <strong style="font-size: 1.1rem;">🌍 Otras Visas</strong><br><br>
+                        <strong>Te ofrecemos asistencia para diferentes tipos de visa:</strong><br><br>
+                        <strong>🔹 Visa Americana:</strong> Proceso completo con capacitación previa<br>
+                        <strong>🔹 Visa Schengen:</strong> Acceso a 26 países europeos<br>
+                        <strong>🔹 Visa Canadiense:</strong> Asesoría completa con biométricos<br>
+                        <strong>🔹 Visa Mexicana:</strong> Tramitación ágil y eficiente<br><br>
+                        <strong>📞 Contáctanos para más información sobre visas para otros países.</strong><br>
+                        <strong>📍 Visítanos:</strong><br>
+                        <a href="https://share.google/9XSTdKfAE9iMxfAlv" target="_blank">
+                            https://share.google/9XSTdKfAE9iMxfAlv
+                        </a>
+                    </div>`;
+            }
+
+            return visaDetails;
+        }
+
+        function showDataConfirmation() {
+            conversationState = 'CONFIRMATION';
+            waitingForConfirmation = true;
+
+            // Crear resumen de datos
+            setTimeout(() => {
+                let summaryHTML = `<div class="data-summary">
+                    <strong>📋 RESUMEN DE TU SOLICITUD</strong><br><br>`;
+
+                if (selectedService === 'boletos') {
+                    summaryHTML += `
+                        <div class="data-item">
+                            <span class="data-label">Servicio:</span>
+                            <span class="data-value">Boletos Aéreos ✈️</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Origen:</span>
+                            <span class="data-value">${collectedData.origen || 'No especificado'}</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Destino:</span>
+                            <span class="data-value">${collectedData.destino || 'No especificado'}</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Fechas:</span>
+                            <span class="data-value">${collectedData.fechas || 'No especificado'}</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Personas:</span>
+                            <span class="data-value">${collectedData.personas || 'No especificado'}</span>
+                        </div>`;
+                } else if (selectedService === 'visas') {
+                    summaryHTML += `
+                        <div class="data-item">
+                            <span class="data-label">Servicio:</span>
+                            <span class="data-value">Visas 🛂</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Tipo:</span>
+                            <span class="data-value">${collectedData.tipo || 'No especificado'}</span>
+                        </div>`;
+                } else if (selectedService === 'seguros') {
+                    summaryHTML += `
+                        <div class="data-item">
+                            <span class="data-label">Servicio:</span>
+                            <span class="data-value">Seguros 🛡️</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Tipo:</span>
+                            <span class="data-value">${collectedData.tipo || 'No especificado'}</span>
+                        </div>`;
+                }
+
+                // Datos comunes
+                summaryHTML += `
+                    <div class="data-item">
+                        <span class="data-label">Nombre:</span>
+                        <span class="data-value">${collectedData.nombre || 'No especificado'}</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">Contacto:</span>
+                        <span class="data-value">${collectedData.contacto || 'No especificado'}</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="data-label">Pasaporte:</span>
+                        <span class="data-value">${collectedData.pasaporte || 'No especificado'}</span>
+                    </div>
+                    ${collectedData.fecha_viaje ? `
+                    <div class="data-item">
+                        <span class="data-label">Fecha viaje:</span>
+                        <span class="data-value">${collectedData.fecha_viaje}</span>
+                    </div>` : ''}
+                </div>
+                <br><strong>¿Están correctos tus datos?</strong><br>
+                Puedes responder: <strong>sí</strong> o <strong>no</strong>`;
+
+                addMessage(summaryHTML);
+
+                // Mostrar opciones de confirmación
+                const quickRepliesContainer = document.getElementById('quick-replies');
+                quickRepliesContainer.innerHTML = `
+                    <button class="quick-reply" onclick="handleConfirmationResponse('si')" style="background: var(--primary-color); color: white;">✅ Sí, están correctos</button>
+                    <button class="quick-reply" onclick="handleConfirmationResponse('no')" style="border-color: #dc3545; color: #dc3545;">❌ No, quiero modificar</button>
+                `;
+            }, 800);
+        }
+
+        function handleConfirmationResponse(response) {
+            if (typeof response === 'string') {
+                response = response.toLowerCase().trim();
+            }
+
+            // Mapear respuestas comunes
+            const positiveResponses = ['sí', 'si', 'yes', 'correcto', 'correcta', 'bien', 'ok', 'okay', 'de acuerdo', 'confirmo', 'confirmar', 'está bien', 'esta bien'];
+            const negativeResponses = ['no', 'nop', 'nope', 'incorrecto', 'incorrecta', 'mal', 'modificar', 'cambiar', 'corregir', 'editar', 'error'];
+
+            if (positiveResponses.some(r => response.includes(r))) {
+                confirmData(true);
+            } else if (negativeResponses.some(r => response.includes(r))) {
+                confirmData(false);
+            } else {
+                // Si no reconocemos la respuesta, pedir clarificación
+                addMessage(`No entendí tu respuesta. ¿Tus datos están correctos o quieres modificarlos?<br>Responde: <strong>sí</strong> (están correctos) o <strong>no</strong> (quiero modificar)`);
+
+                // Restaurar botones de confirmación
+                const quickRepliesContainer = document.getElementById('quick-replies');
+                quickRepliesContainer.innerHTML = `
+                    <button class="quick-reply" onclick="handleConfirmationResponse('si')" style="background: var(--primary-color); color: white;">✅ Sí, están correctos</button>
+                    <button class="quick-reply" onclick="handleConfirmationResponse('no')" style="border-color: #dc3545; color: #dc3545;">❌ No, quiero modificar</button>
+                `;
+                waitingForConfirmation = true;
+                return;
+            }
+        }
+
+        // ================= CONFIRMAR DATOS (MODIFICADA) =================
+        function confirmData(isConfirmed) {
+            waitingForConfirmation = false;
+
+            if (isConfirmed) {
+                conversationState = 'COMPLETE';
+
+                setTimeout(() => {
+                    // Mensaje base de confirmación
+                    addMessage(`✅ Perfecto, datos confirmados\n\nGracias por tu información.`);
+
+                    // Si es servicio de visas, mostrar detalles específicos
+                    if (selectedService === 'visas' && collectedData.tipo) {
+                        setTimeout(() => {
+                            const visaDetails = showVisaDetails(collectedData.tipo);
+                            if (visaDetails) {
+                                addMessage(visaDetails);
+
+                                // Mensaje de contacto después de los detalles
+                                setTimeout(() => {
+                                    addMessage(`Recibirás un mensaje de nuestro asesor para finalizar el proceso 📞\n\n¿Necesitas algo más?`);
+
+                                    // Guardar en Google Sheets
+                                    saveToGoogleSheets();
+
+                                    // Opciones finales
+                                    setTimeout(() => {
+                                        showQuickReplies(['📞 Contactar asesor', '🔄 Nueva consulta', '✈️ Ver servicios']);
+                                    }, 1000);
+                                }, 1500);
+                            }
+                        }, 500);
+                    } else {
+                        // Para otros servicios, mostrar mensaje normal
+                        setTimeout(() => {
+                            addMessage(`Recibirás un mensaje de nuestro asesor para finalizar el proceso 📞\n\n¿Necesitas algo más?`);
+
+                            // Guardar en Google Sheets
+                            saveToGoogleSheets();
+
+                            // Opciones finales
+                            setTimeout(() => {
+                                showQuickReplies(['📞 Contactar asesor', '🔄 Nueva consulta', '✈️ Ver servicios']);
+                            }, 1000);
+                        }, 500);
+                    }
+
+                }, 800);
+            } else {
+                // Volver a recopilar datos
+                conversationState = 'DATA_COLLECTION';
+                dataCollectionPhase = 1;
+                collectedData = {};
+
+                setTimeout(() => {
+                    addMessage(`Entiendo, empecemos de nuevo.\n\n¿Qué servicio necesitas?\nOpciones: visas, boletos o seguros`);
+                }, 800);
+            }
+        }
+
+        // ================= GUARDAR EN GOOGLE SHEETS =================
+        async function saveToGoogleSheets() {
+            const data = {
+                servicio: selectedService,
+                fecha_registro: new Date().toLocaleDateString('es-ES'),
+                hora_registro: new Date().toLocaleTimeString('es-ES'),
+                ...collectedData,
+                origen: 'whatsapp_agent_strict',
+                estado: 'Pendiente contacto',
+                confirmado: 'Sí'
+            };
+
+            console.log('📤 Enviando datos confirmados:', data);
+
+            // Crear URL con parámetros GET
+            let url = GOOGLE_SCRIPT_URL + '?';
+            const params = [];
+
+            for (const [key, value] of Object.entries(data)) {
+                if (value) {
+                    params.push(encodeURIComponent(key) + '=' + encodeURIComponent(value));
+                }
+            }
+
+            url += params.join('&');
+
+            // Usar fetch en lugar de formulario
+            fetch(url, {
+                method: 'GET',
+                mode: 'no-cors' // Importante para evitar problemas CORS
+            })
+                .then(() => {
+                    console.log('✅ Datos enviados');
+                })
+                .catch(error => {
+                    console.error('❌ Error al enviar:', error);
+                });
+        }
+
+        // ================= MANEJO DE MENSAJES =================
+        function processUserMessage(userMessage) {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            // Mostrar mensaje del usuario
+            addMessage(userMessage, true);
+
+            // Quitar respuestas rápidas
+            document.getElementById('quick-replies').innerHTML = '';
+
+            // Procesar según estado
+            switch (conversationState) {
+                case 'INITIAL':
+                    if (handleInitialGreeting(userMessage)) {
+                        processInitialGreeting();
+                    } else {
+                        setTimeout(() => {
+                            addMessage(`Por favor, comienza con un saludo\nEj: Hola, buenos días`);
+                        }, 800);
+                    }
+                    break;
+
+                case 'SERVICE_SELECTED':
+                    if (handleServiceSelection(userMessage)) {
+                        // Servicio seleccionado, ya procesado
+                    } else {
+                        setTimeout(() => {
+                            addMessage(`Selecciona un servicio:\nTe ofrezco: visas, boletos o seguros\n\nEscribe cuál te interesa:`);
+                        }, 800);
+                    }
+                    break;
+
+                case 'DATA_COLLECTION':
+                    showTypingIndicator();
+                    setTimeout(() => {
+                        removeTypingIndicator();
+
+                        if (selectedService === 'boletos') {
+                            processBoletosData(userMessage, dataCollectionPhase);
+                        } else {
+                            processOtherServiceData(userMessage, dataCollectionPhase);
+                        }
+                    }, 1000);
+                    break;
+
+                case 'CONFIRMATION':
+                    // El usuario puede escribir "sí" o "no" directamente
+                    handleConfirmationResponse(userMessage);
+                    break;
+
+                case 'COMPLETE':
+                    if (userMessage.includes('contactar') || userMessage.includes('📞') || userMessage.includes('asesor')) {
+                        // Abrir WhatsApp real
+                        const serviceText =
+                            selectedService === 'visas'
+                                ? selectedVisaLabel
+                                : selectedService;
+
+                        const message =
+                            `VIAJA YA - ASESORIA PERSONALIZADA%0A%0A` +
+                            `Servicio: ${serviceText}%0A` +
+                            `Nombre: ${collectedData.nombre || ''}%0A` +
+                            `Contacto: ${collectedData.contacto || ''}%0A%0A` +
+                            `Datos confirmados, necesito finalizar mi reserva`;
+
+                        window.open(`https://wa.me/${AGENCY_WHATSAPP_NUMBER}?text=${message}`, '_blank');
+                    } else if (userMessage.includes('nueva') || userMessage.includes('🔄') || userMessage.includes('otra')) {
+                        // Reiniciar
+                        resetConversation();
+                        setTimeout(() => {
+                            addMessage(`Perfecto, nueva consulta ✨\n\nTe ofrezco estos servicios: visas, boletos o seguros\n\nEscribe cuál te interesa:`);
+                        }, 800);
+                    } else if (userMessage.includes('servicio') || userMessage.includes('✈️') || userMessage.includes('ver')) {
+                        addMessage(`Te ofrecemos:\n\n🛂 Visas - Para Estados Unidos, Canadá, Europa\n✈️ Boletos - Aéreos nacionales e internacionales\n🛡️ Seguros - Viaje, estudios, familiar\n\nEscribe cuál te interesa:`);
+                        conversationState = 'SERVICE_SELECTED';
+                    }
+                    break;
+            }
+
+            isProcessing = false;
+        }
+
+        function resetConversation() {
+            conversationState = 'SERVICE_SELECTED';
+            selectedService = '';
+            collectedData = {};
+            dataCollectionPhase = 0;
+            waitingForConfirmation = false;
+            isCollectingContact = false;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('user-input');
+            const message = input.value.trim();
+
+            if (message === '') return;
+
+            input.value = '';
+            processUserMessage(message);
+            input.focus();
+        }
+
+        function getVisaLabel(tipo) {
+            const t = tipo.toLowerCase();
+
+            if (t.includes('estados unidos') || t.includes('usa'))
+                return 'Visa Americana ';
+
+            if (t.includes('canad'))
+                return 'Visa Canadiense ';
+
+            if (t.includes('schengen') || t.includes('europa'))
+                return 'Visa Schengen ';
+
+            if (t.includes('mexic'))
+                return 'Visa Mexicana ';
+
+            return `Visa para ${tipo}`;
+        }
+
+
+        // ================= EVENT LISTENERS =================
+        document.addEventListener('DOMContentLoaded', function () {
+            // Mensaje inicial automático (simula WhatsApp)
+            setTimeout(() => {
+                addMessage(`Viaja Ya Ecuador \nAgente automatizado conectado`);
+            }, 500);
+
+            setTimeout(() => {
+                addMessage(`Por favor, escribe "Hola" para comenzar`);
+                conversationState = 'INITIAL';
+            }, 2500);
+
+            // Enviar con Enter
+            const userInput = document.getElementById('user-input');
+            userInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // Botón enviar
+            document.getElementById('send-btn').addEventListener('click', sendMessage);
+
+            // Focus en input
+            userInput.focus();
+        });
+
+        // Funciones globales para confirmación
+        window.handleConfirmationResponse = handleConfirmationResponse;
+
+    </script>
+</body>
+
+</html>
